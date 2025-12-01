@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:latest
+    container_name: ecommerce_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - ecommerce_net
+
+  api:
+    build: .
+    container_name: ecommerce_api
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=mongodb://ecommerce_mongo:27017/ecommerce
+      - PORT=3000
+      - JWT_SECRET=supersecretkey
+      - JWT_EXPIRATION=1d
+    depends_on:
+      - mongo
+    volumes:
+      - ./uploads:/app/uploads # Resimler kaybolmasın
+    networks:
+      - ecommerce_net
+
+volumes:
+  mongo_data:
+
+networks:
+  ecommerce_net:
+    driver: bridge
+
